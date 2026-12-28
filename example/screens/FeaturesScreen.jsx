@@ -1,14 +1,7 @@
 import React, { useState } from 'react';
-import {
-  FlatList,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  useColorScheme,
-} from 'react-native';
-import { Skeleton, SkeletonProvider, Skelo } from 'react-native-skelo';
+import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Skeleton, Skelo } from 'react-native-skelo';
+import { useColors } from '../theme';
 
 const PRODUCTS = Array.from({ length: 4 }).map((_, i) => ({
   id: String(i),
@@ -27,9 +20,7 @@ function Badge({ size }) {
 Skelo.register({
   name: 'Badge',
   component: Badge,
-  strategy: ({ size }, { config, primitives: { Circle } }) => (
-    <Circle {...config} size={size} />
-  ),
+  strategy: ({ size }, { config, primitives: { Circle } }) => <Circle {...config} size={size} />,
 });
 
 // Reads a nested field: needs `placeholderItem` while `data` is empty.
@@ -50,65 +41,55 @@ const Chart = () => (
 
 export default function FeaturesScreen() {
   const [loading, setLoading] = useState(true);
-  const dark = useColorScheme() === 'dark';
-  const color = dark ? '#fff' : '#111';
+  const { background, text: color } = useColors();
   const data = loading ? [] : PRODUCTS;
   const placeholder = { user: { name: 'Jane Doe' } };
 
   return (
-    <SkeletonProvider colorScheme="auto">
-      <ScrollView
-        style={{ backgroundColor: dark ? '#111820' : '#fff' }}
-        contentContainerStyle={styles.screen}
-      >
-        <TouchableOpacity
-          testID="toggle"
-          style={styles.button}
-          onPress={() => setLoading(value => !value)}
-        >
-          <Text style={styles.buttonText}>
-            {loading ? 'Show content' : 'Show skeleton'}
-          </Text>
-        </TouchableOpacity>
+    <ScrollView style={{ backgroundColor: background }} contentContainerStyle={styles.screen}>
+      <TouchableOpacity
+        testID="toggle"
+        style={styles.button}
+        onPress={() => setLoading(value => !value)}>
+        <Text style={styles.buttonText}>{loading ? 'Show content' : 'Show skeleton'}</Text>
+      </TouchableOpacity>
 
-        <Skeleton loading={loading}>
-          <View style={styles.header}>
-            <Badge size={48} />
-            <Skeleton.Ignore>
-              <Text style={[styles.title, { color }]}>Marketplace</Text>
-            </Skeleton.Ignore>
-          </View>
-        </Skeleton>
+      <Skeleton loading={loading}>
+        <View style={styles.header}>
+          <Badge size={48} />
+          <Skeleton.Ignore>
+            <Text style={[styles.title, { color }]}>Marketplace</Text>
+          </Skeleton.Ignore>
+        </View>
+      </Skeleton>
 
-        <Skeleton loading={loading} count={4} placeholderItem={placeholder}>
-          <FlatList
-            horizontal
-            data={data}
-            renderItem={({ item }) => <Product item={item} color={color} />}
-          />
-        </Skeleton>
+      <Skeleton loading={loading} count={4} placeholderItem={placeholder}>
+        <FlatList
+          horizontal
+          data={data}
+          renderItem={({ item }) => <Product item={item} color={color} />}
+        />
+      </Skeleton>
 
-        <Skeleton loading={loading} count={4} placeholderItem={placeholder}>
-          <FlatList
-            numColumns={2}
-            scrollEnabled={false}
-            data={data}
-            columnWrapperStyle={styles.columns}
-            renderItem={({ item }) => <Product item={item} color={color} />}
-          />
-        </Skeleton>
+      <Skeleton loading={loading} count={4} placeholderItem={placeholder}>
+        <FlatList
+          numColumns={2}
+          scrollEnabled={false}
+          data={data}
+          columnWrapperStyle={styles.columns}
+          renderItem={({ item }) => <Product item={item} color={color} />}
+        />
+      </Skeleton>
 
-        <Skeleton loading={loading}>
-          <Skeleton.Custom
-            fallback={({ config, primitives: { Box } }) => (
-              <Box {...config} width="100%" height={120} borderRadius={16} />
-            )}
-          >
-            <Chart />
-          </Skeleton.Custom>
-        </Skeleton>
-      </ScrollView>
-    </SkeletonProvider>
+      <Skeleton loading={loading}>
+        <Skeleton.Custom
+          fallback={({ config, primitives: { Box } }) => (
+            <Box {...config} width="100%" height={120} borderRadius={16} />
+          )}>
+          <Chart />
+        </Skeleton.Custom>
+      </Skeleton>
+    </ScrollView>
   );
 }
 
@@ -116,7 +97,7 @@ const styles = StyleSheet.create({
   screen: { padding: 16, gap: 16 },
   button: {
     alignSelf: 'flex-start',
-    backgroundColor: '#5FC9F8',
+    backgroundColor: '#6C5CE7',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
@@ -136,7 +117,7 @@ const styles = StyleSheet.create({
     width: 150,
     height: 80,
     borderRadius: 8,
-    backgroundColor: '#5FC9F8',
+    backgroundColor: '#6C5CE7',
   },
   name: { fontSize: 14, marginTop: 8 },
   chart: {
@@ -145,5 +126,5 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'space-around',
   },
-  bar: { width: 40, borderRadius: 6, backgroundColor: '#5FC9F8' },
+  bar: { width: 40, borderRadius: 6, backgroundColor: '#6C5CE7' },
 });

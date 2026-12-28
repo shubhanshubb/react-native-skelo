@@ -1,13 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Skeleton } from 'react-native-skelo';
+import { useColors } from '../theme';
 
 // While loading we render placeholder items (uri: null) so the grid has
 // something for Skelo to skeletonize; after the fetch we swap in real images.
@@ -19,6 +13,7 @@ const PLACEHOLDERS = Array.from({ length: 12 }).map((_, i) => ({
 export default function GridScreen() {
   const [loading, setLoading] = useState(true);
   const [images, setImages] = useState([]);
+  const { background, border, text } = useColors();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,25 +48,23 @@ export default function GridScreen() {
   const data = loading ? PLACEHOLDERS : images;
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.bar}>
+    <View style={[styles.screen, { backgroundColor: background }]}>
+      <View style={[styles.bar, { borderBottomColor: border }]}>
         <TouchableOpacity style={styles.button} onPress={load}>
-          <Text style={styles.buttonText}>
-            {loading ? 'Loading…' : 'Reload'}
-          </Text>
+          <Text style={styles.buttonText}>{loading ? 'Loading…' : 'Reload'}</Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView>
         <Skeleton loading={loading}>
           <View style={styles.container}>
-            <Text style={styles.heading}>Gallery</Text>
+            <Text style={[styles.heading, { color: text }]}>Gallery</Text>
             <View style={styles.grid}>
               {data.map((img, i) => (
                 <Image
                   key={img.id ?? i}
                   source={img.uri ? { uri: img.uri } : undefined}
-                  style={styles.image}
+                  style={[styles.image, { backgroundColor: border }]}
                 />
               ))}
             </View>
@@ -83,15 +76,14 @@ export default function GridScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff' },
+  screen: { flex: 1 },
   bar: {
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
     alignItems: 'flex-start',
   },
   button: {
-    backgroundColor: '#5FC9F8',
+    backgroundColor: '#6C5CE7',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
@@ -109,6 +101,5 @@ const styles = StyleSheet.create({
     height: 110,
     borderRadius: 8,
     marginBottom: 10,
-    backgroundColor: '#eee',
   },
 });
