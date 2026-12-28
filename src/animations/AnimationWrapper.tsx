@@ -3,6 +3,7 @@ import type { DimensionValue, StyleProp, ViewStyle } from 'react-native';
 import { View } from 'react-native';
 import { ShimmerAnimation } from './ShimmerAnimation';
 import { PulseAnimation } from './PulseAnimation';
+import { useReduceMotion } from '../utils/useReduceMotion';
 
 export type AnimationType = 'shimmer' | 'pulse' | 'none';
 
@@ -66,6 +67,8 @@ interface AnimationWrapperProps {
  * - pulse: Breathing/pulsing opacity
  * - none: Static skeleton (no animation)
  *
+ * Always static when the system "Reduce Motion" setting is on.
+ *
  * @example
  * ```tsx
  * <AnimationWrapper
@@ -86,8 +89,10 @@ export function AnimationWrapper({
   style,
   children,
 }: AnimationWrapperProps) {
+  const reduceMotion = useReduceMotion();
+
   // No animation - static skeleton
-  if (animation === 'none') {
+  if (animation === 'none' || reduceMotion) {
     return (
       <View
         style={[
