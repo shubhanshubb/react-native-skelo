@@ -1,6 +1,6 @@
 {
   "name": "react-native-skelo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Automatic skeleton loading for React Native. Write your UI once, Skelo builds the loading state automatically.",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
@@ -93,28 +93,31 @@
     "react-reconciler": "^0.31.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.25.2",
     "@commitlint/config-conventional": "^18.4.3",
-    "@react-native/eslint-config": "^0.73.1",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/eslint-config": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
     "@release-it/conventional-changelog": "^8.0.1",
-    "@testing-library/react-native": "^12.4.2",
+    "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^29.5.11",
-    "@types/react": "^18.2.45",
+    "@types/react": "^19.2.0",
     "del-cli": "^5.1.0",
     "eslint": "^8.56.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.1.2",
     "jest": "^29.7.0",
     "prettier": "^3.1.1",
-    "react": "18.2.0",
-    "react-native": "0.73.1",
+    "react": "19.3.0",
+    "react-native": "0.89.1",
     "react-native-builder-bob": "^0.23.2",
-    "react-reconciler": "^0.29.2",
-    "react-test-renderer": "18.2.0",
+    "react-reconciler": "^0.31.0",
+    "react-test-renderer": "19.3.0",
     "release-it": "^17.0.1",
     "typescript": "^5.3.3"
   },
   "jest": {
-    "preset": "react-native",
+    "preset": "@react-native/jest-preset",
     "setupFiles": [
       "<rootDir>/jest.setup.js"
     ],
