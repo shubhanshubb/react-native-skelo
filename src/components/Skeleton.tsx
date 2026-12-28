@@ -44,6 +44,7 @@ export function Skeleton(props: SkeletonProps) {
     excludeStyles,
     deep,
     count = 6,
+    placeholderItem,
     animation = theme.animation,
     duration = theme.duration,
     baseColor = theme.baseColor,
@@ -54,8 +55,8 @@ export function Skeleton(props: SkeletonProps) {
     debug = theme.debug,
   } = props;
   const buildTree = useCallback(
-    (nodes: ReactNode) => buildSkeletonTree(nodes, { deep, count, debug }),
-    [deep, count, debug]
+    (nodes: ReactNode) => buildSkeletonTree(nodes, { deep, count, placeholderItem, debug }),
+    [deep, count, placeholderItem, debug]
   );
 
   // Hooks must run unconditionally (rules of hooks), but parsing stays lazy:

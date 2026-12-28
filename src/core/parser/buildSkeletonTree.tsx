@@ -3,23 +3,22 @@ import type { ReactNode } from 'react';
 import type { ComponentNode } from '../../types';
 import { getDeepExpander } from '../deepRegistry';
 import { expandListPlaceholders } from './expandLists';
+import type { ListOptions } from './expandLists';
 import { Parser } from './Parser';
 
-export interface BuildTreeOptions {
+export interface BuildTreeOptions extends ListOptions {
   /** Expand custom components offline. Defaults to on when available. */
   deep?: boolean;
-  /** Placeholder items per list. */
-  count: number;
   debug?: boolean;
 }
 
 /** Turn React children into the node tree the skeleton renderer draws. */
 export function buildSkeletonTree(
   children: ReactNode,
-  { deep, count, debug }: BuildTreeOptions
+  { deep, debug, ...listOptions }: BuildTreeOptions
 ): ComponentNode[] {
   try {
-    const prepared = expandListPlaceholders(children, count);
+    const prepared = expandListPlaceholders(children, listOptions);
 
     const expand = getDeepExpander();
     const wantDeep = deep === undefined ? expand !== null : deep;

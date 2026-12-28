@@ -81,13 +81,26 @@ export interface SkeletonProps {
   excludeStyles?: string[];
 
   /**
-   * Number of placeholder rows to render for a `FlatList` / `SectionList`
+   * Number of placeholder items to render for a `FlatList` / `SectionList`
    * while its data is still loading (its rows don't exist yet, so Skelo calls
-   * `renderItem` with a placeholder and repeats it `count` times).
+   * `renderItem` with a placeholder and repeats it `count` times). With
+   * `numColumns`, this counts items, not rows.
    *
    * @default 6
    */
   count?: number;
+
+  /**
+   * Item passed to a list's `renderItem` while loading, or a function returning
+   * one per index. Use it when your rows read nested fields that would throw on
+   * an empty object. Defaults to the list's first item, or `{}`.
+   *
+   * @example
+   * ```tsx
+   * <Skeleton loading={loading} placeholderItem={{ user: { name: 'Jane Doe' } }}>
+   * ```
+   */
+  placeholderItem?: unknown;
 
   /**
    * Deep mode: expand opaque (custom) child components into their real

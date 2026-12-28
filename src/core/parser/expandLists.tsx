@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { getComponentName } from '../../utils/componentUtils';
 import { SkeletonIgnore } from '../../components/SkeletonIgnore';
 import { findPlugin, ignoreNode, mapChildren, markNode, pluginNode } from './boundaries';
@@ -14,48 +15,112 @@ const NOOP_SEPARATORS = {
   updateProps: () => {},
 };
 
-// Renders `count` sample rows from a list's `renderItem` so there's something
+export interface ListOptions {
+  /** Placeholder items to render per list. */
+  count: number;
+  /** Item (or `index => item`) passed to `renderItem` while loading. */
+  placeholderItem?: unknown;
+}
+
+interface ListProps {
+  renderItem?: (info: {
+    item: unknown;
+    index: number;
+    section?: unknown;
+    separators: typeof NOOP_SEPARATORS;
+  }) => ReactNode;
+  data?: unknown;
+  sections?: unknown;
+  numColumns?: number;
+  horizontal?: boolean | null;
+  columnWrapperStyle?: StyleProp<ViewStyle>;
+  contentContainerStyle?: StyleProp<ViewStyle>;
+}
+
+const first = (value: unknown): unknown => (Array.isArray(value) ? value[0] : undefined);
+
+let warnedEmptyRows = false;
+
+// Renders `count` sample items from a list's `renderItem` so there's something
 // to skeletonize while the real data is still loading (the rows don't exist in
-// the tree yet). Rows that throw on placeholder data are skipped.
-function renderSampleRows(list: ReactElement, count: number): ReactNode {
-  const props = (list.props || {}) as {
-    renderItem?: (info: {
-      item: unknown;
-      index: number;
-      section?: unknown;
-      separators: typeof NOOP_SEPARATORS;
-    }) => ReactNode;
-    data?: unknown[];
-    contentContainerStyle?: unknown;
-  };
+// the tree yet). Items that throw on placeholder data are skipped.
+function renderSampleRows(list: ReactElement, options: ListOptions): ReactElement {
+  const { count, placeholderItem } = options;
+  const props = (list.props || {}) as ListProps;
+  const section = first(props.sections) as { data?: unknown } | undefined;
+  const loaded = first(props.data) ?? first(section?.data) ?? {};
 
-  const data = Array.isArray(props.data) ? props.data : [];
-  const sample = data.length > 0 ? data[0] : {};
-
-  const rows: ReactNode[] = [];
-  for (let i = 0; i < count; i++) {
+  const items: ReactNode[] = [];
+  for (let index = 0; index < count; index++) {
     try {
+      const item =
+        typeof placeholderItem === 'function'
+          ? placeholderItem(index)
+          : (placeholderItem ?? loaded);
       const row = props.renderItem?.({
-        item: sample,
-        index: i,
-        section: {},
+        item,
+        index,
+        section: section ?? {},
         separators: NOOP_SEPARATORS,
       });
       if (row) {
-        rows.push(<React.Fragment key={i}>{row}</React.Fragment>);
+        items.push(<React.Fragment key={index}>{row}</React.Fragment>);
       }
-    } catch {
-      // Row couldn't render with placeholder data — skip it.
+    } catch (error) {
+      if (__DEV__ && !warnedEmptyRows) {
+        warnedEmptyRows = true;
+        console.warn(
+          '[Skelo] A list `renderItem` threw on placeholder data. Pass `placeholderItem` to ' +
+            '<Skeleton> with the fields your rows read.',
+          error
+        );
+      }
     }
   }
 
-  return <View style={props.contentContainerStyle as never}>{rows}</View>;
+  if (props.horizontal) {
+    // Rows keep their real size and get clipped, like the scroll view would.
+    return (
+      <View style={styles.clip}>
+        <View style={[styles.row, props.contentContainerStyle]}>{items}</View>
+      </View>
+    );
+  }
+
+  const columns = Math.floor(props.numColumns ?? 1);
+  if (columns > 1) {
+    // FlashList stretches cells to equal widths; FlatList leaves them as is.
+    const stretch = getComponentName(list) === 'FlashList';
+    const rows: ReactNode[] = [];
+    for (let i = 0; i < items.length; i += columns) {
+      const cells = items.slice(i, i + columns);
+      rows.push(
+        <View key={i} style={[styles.row, props.columnWrapperStyle]}>
+          {stretch
+            ? cells.map((cell, j) => (
+                <View key={j} style={{ width: `${100 / columns}%` }}>
+                  {cell}
+                </View>
+              ))
+            : cells}
+        </View>
+      );
+    }
+    return <View style={props.contentContainerStyle}>{rows}</View>;
+  }
+
+  return <View style={props.contentContainerStyle}>{items}</View>;
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row' },
+  clip: { overflow: 'hidden' },
+});
 
 // Prepares a child tree for parsing: swaps FlatList/SectionList for sample rows,
 // and marks ignored content and registered components so they reach the renderer
 // intact (deep expansion would otherwise render straight through them).
-export function expandListPlaceholders(children: ReactNode, count: number): ReactNode {
+export function expandListPlaceholders(children: ReactNode, options: ListOptions): ReactNode {
   return mapChildren(children, element => {
     const props = (element.props || {}) as { children?: ReactNode; renderItem?: unknown };
 
@@ -69,11 +134,11 @@ export function expandListPlaceholders(children: ReactNode, count: number): Reac
     }
 
     if (LIST_TYPES.has(getComponentName(element)) && typeof props.renderItem === 'function') {
-      return expandListPlaceholders(renderSampleRows(element, count), count);
+      return expandListPlaceholders(renderSampleRows(element, options), options);
     }
 
     if (props.children) {
-      const next = expandListPlaceholders(props.children, count);
+      const next = expandListPlaceholders(props.children, options);
       return next === props.children ? element : React.cloneElement(element, undefined, next);
     }
 

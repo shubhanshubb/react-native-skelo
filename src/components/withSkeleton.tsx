@@ -16,6 +16,12 @@ export interface WithSkeletonOptions extends Partial<SkeletonConfig> {
    * Style keys to skip when generating the skeleton (e.g. layout containers).
    */
   excludeStyles?: string[];
+
+  /** Placeholder items per list. See `SkeletonProps.count`. */
+  count?: number;
+
+  /** Item given to list rows while loading. See `SkeletonProps.placeholderItem`. */
+  placeholderItem?: unknown;
 }
 
 /**
@@ -44,6 +50,8 @@ export function withSkeleton<P extends object>(
         loading={loading}
         styles={options.styles}
         excludeStyles={options.excludeStyles}
+        count={options.count}
+        placeholderItem={options.placeholderItem}
         debug={options.debug}
         animation={options.animation}
         duration={options.duration}
