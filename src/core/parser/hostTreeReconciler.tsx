@@ -1,5 +1,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
+import type { ComponentNode } from '../../types';
+import { OfflineRenderContext, findPlugin, pluginNode } from './boundaries';
 
 /**
  * A JS-only React renderer built on `react-reconciler`.
@@ -18,6 +20,38 @@ export interface HostTreeNode {
   props: { style?: unknown; children?: unknown; [key: string]: unknown };
   children: HostTreeNode[];
   text?: string;
+  /** Registered component that rendered this node, if any. */
+  owner?: PluginOwner;
+}
+
+export interface PluginOwner {
+  fiber: Fiber;
+  node: ComponentNode;
+}
+
+interface Fiber {
+  elementType: unknown;
+  memoizedProps: Record<string, unknown> | null;
+  return: Fiber | null;
+  alternate: Fiber | null;
+}
+
+/**
+ * Find the outermost registered component between a host node and its host
+ * parent, so plugins also apply to components nested inside other components.
+ */
+function findPluginOwner(hostFiber: Fiber | undefined): PluginOwner | undefined {
+  let owner: PluginOwner | undefined;
+  let fiber = hostFiber?.return ?? null;
+  while (fiber && typeof fiber.elementType !== 'string') {
+    const plugin = findPlugin(fiber.elementType);
+    if (plugin) {
+      const element = React.createElement(fiber.elementType as never, fiber.memoizedProps);
+      owner = { fiber, node: pluginNode(plugin, element) };
+    }
+    fiber = fiber.return;
+  }
+  return owner;
 }
 
 interface Container {
@@ -52,8 +86,14 @@ function makeHostConfig() {
     resetAfterCommit: () => {},
     preparePortalMount: () => {},
 
-    createInstance(type: string, props: HostTreeNode['props']): HostTreeNode {
-      return { type, props, children: [] };
+    createInstance(
+      type: string,
+      props: HostTreeNode['props'],
+      _root: unknown,
+      _hostContext: unknown,
+      fiber?: Fiber
+    ): HostTreeNode {
+      return { type, props, children: [], owner: findPluginOwner(fiber) };
     },
     createTextInstance(text: string): HostTreeNode {
       return { type: '#text', props: {}, children: [], text };
@@ -230,7 +270,11 @@ export function renderToHostTree(element: ReactElement): HostTreeNode[] | null {
       flushSync?: (fn: () => void) => void;
     };
 
-    const element0 = React.createElement(RenderBoundary, null, element);
+    const element0 = React.createElement(
+      RenderBoundary,
+      null,
+      React.createElement(OfflineRenderContext.Provider, { value: true }, element)
+    );
 
     // Render synchronously so the tree is populated before we read it.
     // react-reconciler 0.31 (React 19) defers `updateContainer`; it exposes

@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import type { ComponentNode } from '../../types';
 import { StyleResolver } from '../resolver';
 import { getComponentName, flattenChildren } from '../../utils';
+import { NODE_MARKER } from './boundaries';
 
 /**
  * Parser class for traversing and analyzing React component trees
@@ -40,6 +41,10 @@ export class Parser {
    * @returns Component node or null
    */
   static parseElement(element: ReactElement): ComponentNode | null {
+    if ((element.type as unknown) === NODE_MARKER) {
+      return element.props.node;
+    }
+
     const type = getComponentName(element);
     const props = element.props || {};
     const style = StyleResolver.resolve(element);

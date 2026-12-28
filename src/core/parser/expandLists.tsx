@@ -1,7 +1,9 @@
-import React, { isValidElement } from 'react';
+import React from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import { getComponentName } from '../../utils/componentUtils';
+import { SkeletonIgnore } from '../../components/SkeletonIgnore';
+import { findPlugin, ignoreNode, mapChildren, markNode, pluginNode } from './boundaries';
 
 // List components whose rows come from `renderItem` (not JSX children).
 const LIST_TYPES = new Set(['FlatList', 'SectionList', 'VirtualizedList', 'FlashList']);
@@ -50,28 +52,31 @@ function renderSampleRows(list: ReactElement, count: number): ReactNode {
   return <View style={props.contentContainerStyle as never}>{rows}</View>;
 }
 
-// Walks a child tree and replaces FlatList/SectionList with sample rows so a
-// plain `<Skeleton><FlatList/></Skeleton>` produces a skeleton while loading.
+// Prepares a child tree for parsing: swaps FlatList/SectionList for sample rows,
+// and marks ignored content and registered components so they reach the renderer
+// intact (deep expansion would otherwise render straight through them).
 export function expandListPlaceholders(children: ReactNode, count: number): ReactNode {
-  return React.Children.map(children, child => {
-    if (!isValidElement(child)) {
-      return child;
+  return mapChildren(children, element => {
+    const props = (element.props || {}) as { children?: ReactNode; renderItem?: unknown };
+
+    if (element.type === SkeletonIgnore) {
+      return markNode(ignoreNode(props.children));
     }
 
-    const name = getComponentName(child);
-    const props = (child.props || {}) as { children?: ReactNode };
+    const plugin = findPlugin(element.type);
+    if (plugin) {
+      return markNode(pluginNode(plugin, element));
+    }
 
-    if (
-      LIST_TYPES.has(name) &&
-      typeof (props as { renderItem?: unknown }).renderItem === 'function'
-    ) {
-      return renderSampleRows(child, count);
+    if (LIST_TYPES.has(getComponentName(element)) && typeof props.renderItem === 'function') {
+      return expandListPlaceholders(renderSampleRows(element, count), count);
     }
 
     if (props.children) {
-      return React.cloneElement(child, undefined, expandListPlaceholders(props.children, count));
+      const next = expandListPlaceholders(props.children, count);
+      return next === props.children ? element : React.cloneElement(element, undefined, next);
     }
 
-    return child;
+    return element;
   });
 }

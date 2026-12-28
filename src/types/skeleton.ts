@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import type { DimensionValue, FlexAlignType } from 'react-native';
+import type { SkeletonPlugin } from './plugin';
 
 /**
  * Props for the main Skeleton component
@@ -203,4 +204,8 @@ export interface ComponentNode {
    * introspect. Excluded from debug serialization.
    */
   element?: ReactElement;
+  /**
+   * Plugin that handles this node, when it came from a registered component.
+   */
+  plugin?: SkeletonPlugin;
 }

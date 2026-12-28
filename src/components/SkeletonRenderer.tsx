@@ -1,7 +1,9 @@
 import React from 'react';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ComponentNode, SkeletonConfig } from '../types';
 import { registry } from '../core/registry';
+import { Parser } from '../core/parser';
 import { SkeletonBox, SkeletonText, SkeletonImage, SkeletonCircle } from './primitives';
 import { MeasuredBlock } from './MeasuredBlock';
 import { resolveStyle, extractDimensions } from '../utils/styleUtils';
@@ -40,6 +42,11 @@ interface SkeletonRendererProps {
   config: SkeletonConfig;
 
   /**
+   * Turns children passed to a plugin's `parseChildren` into nodes
+   */
+  parseTree?: (children: ReactNode) => ComponentNode[];
+
+  /**
    * Accessibility enabled
    */
   accessible?: boolean;
@@ -67,6 +74,7 @@ interface SkeletonRendererProps {
 export function SkeletonRenderer({
   tree,
   config,
+  parseTree = children => Parser.parse(children),
   accessible,
   accessibilityLabel,
   debug,
@@ -85,7 +93,7 @@ export function SkeletonRenderer({
     }
 
     // Check for registered plugin
-    const plugin = registry.getPluginByName(node.type);
+    const plugin = node.plugin ?? registry.getPluginByName(node.type);
     if (plugin) {
       try {
         return (
@@ -93,13 +101,7 @@ export function SkeletonRenderer({
             {plugin.strategy(node.props, {
               config,
               theme: 'light', // TODO: Add theme detection
-              parseChildren: children => {
-                const parsed =
-                  typeof children === 'object' && children !== null
-                    ? [children as unknown as ComponentNode]
-                    : [];
-                return parsed.map((child, i) => renderNode(child, i));
-              },
+              parseChildren: children => parseTree(children).map(renderNode),
               primitives: {
                 Box: SkeletonBox,
                 Text: SkeletonText,

@@ -1,11 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import type { SkeletonProps } from '../types';
-import { Parser } from '../core/parser';
+import { buildSkeletonTree } from '../core/parser/buildSkeletonTree';
 import { SkeletonRenderer } from './SkeletonRenderer';
 import { SkeletonIgnore } from './SkeletonIgnore';
 import { StyleSkeleton } from '../core/generator/StyleSkeleton';
-import { getDeepExpander } from '../core/deepRegistry';
-import { expandListPlaceholders } from '../core/parser/expandLists';
 import { useSkeletonTheme } from './SkeletonProvider';
 
 /**
@@ -54,65 +53,17 @@ export function Skeleton(props: SkeletonProps) {
     accessibilityLabel = 'Loading content',
     debug = theme.debug,
   } = props;
-  // Parse component tree and generate skeleton.
+  const buildTree = useCallback(
+    (nodes: ReactNode) => buildSkeletonTree(nodes, { deep, count, debug }),
+    [deep, count, debug]
+  );
+
   // Hooks must run unconditionally (rules of hooks), but parsing stays lazy:
   // we skip the work entirely when not loading or in styles-driven mode.
-  const skeletonTree = useMemo(() => {
-    if (!loading || styles) {
-      return [];
-    }
-
-    if (__DEV__ && debug) {
-      console.log('[Skelo] Parsing component tree...');
-    }
-
-    try {
-      // Turn FlatList/SectionList into placeholder rows so lists show a
-      // skeleton even though their data (and rows) don't exist yet.
-      const prepared = expandListPlaceholders(children, count);
-
-      // Deep mode: expand opaque components into their real host tree via the
-      // opt-in expander (registered by importing 'react-native-skelo/deep').
-      // When `deep` is not set explicitly, it's used automatically whenever the
-      // expander is available. Falls back to static parsing otherwise.
-      const expand = getDeepExpander();
-      const wantDeep = deep === undefined ? expand !== null : deep;
-      if (wantDeep && expand) {
-        const expanded = expand(<>{prepared}</>);
-        if (expanded && expanded.length > 0) {
-          return expanded;
-        }
-        if (__DEV__) {
-          console.warn('[Skelo] deep expansion returned nothing; falling back to static parsing.');
-        }
-      } else if (deep === true && !expand && __DEV__) {
-        console.warn(
-          "[Skelo] `deep` requires react-reconciler. Install it and add `import 'react-native-skelo/deep';` in your app entry."
-        );
-      }
-
-      const parsed = Parser.parse(prepared);
-
-      if (__DEV__ && debug) {
-        // Log a lightweight summary: the raw nodes hold React elements
-        // (`element`) and arbitrary props that aren't safely serializable.
-        const summarize = (nodes: typeof parsed): unknown =>
-          nodes.map(node => ({
-            type: node.type,
-            style: node.style,
-            children: summarize(node.children),
-          }));
-        console.log('[Skelo] Parsed tree:', JSON.stringify(summarize(parsed), null, 2));
-      }
-
-      return parsed;
-    } catch (error) {
-      if (__DEV__) {
-        console.error('[Skelo] Failed to parse component tree:', error);
-      }
-      return [];
-    }
-  }, [loading, styles, deep, count, children, debug]);
+  const skeletonTree = useMemo(
+    () => (!loading || styles ? [] : buildTree(children)),
+    [loading, styles, children, buildTree]
+  );
 
   // Create skeleton config
   const config = useMemo(
@@ -141,6 +92,7 @@ export function Skeleton(props: SkeletonProps) {
     <SkeletonRenderer
       tree={skeletonTree}
       config={config}
+      parseTree={buildTree}
       accessible={accessible}
       accessibilityLabel={accessibilityLabel}
       debug={debug}
