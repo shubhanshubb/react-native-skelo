@@ -8,6 +8,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import ListScreen from './screens/ListScreen';
 import GridScreen from './screens/GridScreen';
 import CardsScreen from './screens/CardsScreen';
+import FeaturesScreen from './screens/FeaturesScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -37,6 +38,11 @@ export default function App() {
             name="Cards"
             component={CardsScreen}
             options={{ tabBarIcon: icon('🗂️') }}
+          />
+          <Tab.Screen
+            name="Features"
+            component={FeaturesScreen}
+            options={{ tabBarIcon: icon('✨') }}
           />
         </Tab.Navigator>
       </NavigationContainer>
