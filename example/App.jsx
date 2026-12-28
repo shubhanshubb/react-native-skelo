@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, useColorScheme } from 'react-native';
+import { StatusBar, Text, useColorScheme } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -34,6 +34,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <SkeletonProvider colorScheme="auto">
         <NavigationContainer theme={theme}>
           <Tab.Navigator screenOptions={{ headerTitleAlign: 'center' }}>
