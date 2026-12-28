@@ -126,3 +126,14 @@ it('paints blocks with the skeleton color, not the element background', () => {
   expect(json).not.toContain('red');
   expect(json.match(/#abcdef/g)).toHaveLength(3);
 });
+
+it('gives short text a minimum width so it survives content-sized parents', () => {
+  const { toJSON } = render(
+    <Skeleton loading animation="none">
+      <View style={{ alignItems: 'center' }}>
+        <Text style={{ fontSize: 20 }}>128</Text>
+      </View>
+    </Skeleton>
+  );
+  expect(JSON.stringify(toJSON())).toContain('"minWidth":30');
+});

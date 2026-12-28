@@ -148,6 +148,8 @@ export interface TextProps extends SkeletonAnimationProps {
   lineHeight?: number;
   width?: DimensionValue;
   lastLineWidth?: DimensionValue;
+  /** Smallest line width, for parents that size to their content. */
+  minWidth?: number;
   style?: any;
 }
 

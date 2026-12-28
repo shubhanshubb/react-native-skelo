@@ -36,6 +36,15 @@ const warnedOpaqueTypes = new Set<string>();
 /** Layout of the original element without its own fill, which would hide the skeleton color. */
 const blockStyle = ({ backgroundColor: _fill, ...style }: ResolvedStyle): ResolvedStyle => style;
 
+/**
+ * Rough width of a short label. Bars fill their container, so without a minimum
+ * they'd collapse to nothing inside content-sized parents (centered columns, rows).
+ */
+const minTextWidth = (content: unknown, fontSize: number): number | undefined =>
+  typeof content === 'string' || typeof content === 'number'
+    ? Math.round(Math.min(String(content).length, 12) * fontSize * 0.5)
+    : undefined;
+
 interface SkeletonRendererProps {
   /**
    * Parsed component tree
@@ -262,6 +271,7 @@ export function SkeletonRenderer({
         baseColor={config.baseColor}
         highlightColor={config.highlightColor}
         duration={config.duration}
+        minWidth={minTextWidth(textContent, fontSize)}
         style={blockStyle(node.style)}
       />
     );
