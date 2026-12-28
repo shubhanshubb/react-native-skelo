@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Pressable, Text, TouchableWithoutFeedback, View } from 'react-native';
+import { Image, Pressable, Text, TouchableWithoutFeedback, View } from 'react-native';
 import { render } from '@testing-library/react-native';
 // Import from the package entry: that is what enables deep mode for real apps.
 import { Skeleton, Skelo } from '../../index';
@@ -112,4 +112,17 @@ describe('deep mode', () => {
     expect(json).toContain('"width":11');
     expect(json).toContain('"width":22');
   });
+});
+
+it('paints blocks with the skeleton color, not the element background', () => {
+  const { toJSON } = render(
+    <Skeleton loading animation="none" baseColor="#abcdef">
+      <View style={{ width: 10, height: 10, backgroundColor: 'red' }} />
+      <Image source={{}} style={{ width: 20, height: 20, backgroundColor: 'red' }} />
+      <Text style={{ backgroundColor: 'red' }}>x</Text>
+    </Skeleton>
+  );
+  const json = JSON.stringify(toJSON());
+  expect(json).not.toContain('red');
+  expect(json.match(/#abcdef/g)).toHaveLength(3);
 });

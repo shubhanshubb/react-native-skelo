@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import type { ComponentNode, SkeletonConfig, SkeletonContext } from '../types';
+import type { ComponentNode, ResolvedStyle, SkeletonConfig, SkeletonContext } from '../types';
 import { registry } from '../core/registry';
 import { Parser } from '../core/parser';
 import { SkeletonBox, SkeletonText, SkeletonImage, SkeletonCircle } from './primitives';
@@ -17,6 +17,9 @@ const HOST_CONTAINER_TYPES = new Set([
   'View',
   'ScrollView',
   'SafeAreaView',
+  // What RN's SafeAreaView reports. Not imported by reference: merely touching
+  // that export logs a deprecation warning in every consuming app.
+  'RCTSafeAreaView',
   'KeyboardAvoidingView',
   'TouchableOpacity',
   'TouchableHighlight',
@@ -29,6 +32,9 @@ const HOST_LIST_TYPES = new Set(['FlatList', 'SectionList', 'VirtualizedList']);
 
 // Track which opaque component names we've already warned about (dev only).
 const warnedOpaqueTypes = new Set<string>();
+
+/** Layout of the original element without its own fill, which would hide the skeleton color. */
+const blockStyle = ({ backgroundColor: _fill, ...style }: ResolvedStyle): ResolvedStyle => style;
 
 interface SkeletonRendererProps {
   /**
@@ -204,7 +210,7 @@ export function SkeletonRenderer({
           baseColor={config.baseColor}
           highlightColor={config.highlightColor}
           duration={config.duration}
-          style={node.style}
+          style={blockStyle(node.style)}
         />
       );
     }
@@ -229,7 +235,7 @@ export function SkeletonRenderer({
         baseColor={config.baseColor}
         highlightColor={config.highlightColor}
         duration={config.duration}
-        style={node.style}
+        style={blockStyle(node.style)}
       />
     );
   };
@@ -256,7 +262,7 @@ export function SkeletonRenderer({
         baseColor={config.baseColor}
         highlightColor={config.highlightColor}
         duration={config.duration}
-        style={node.style}
+        style={blockStyle(node.style)}
       />
     );
   };
@@ -285,7 +291,7 @@ export function SkeletonRenderer({
           baseColor={config.baseColor}
           highlightColor={config.highlightColor}
           duration={config.duration}
-          style={node.style}
+          style={blockStyle(node.style)}
         />
       );
     }
@@ -300,7 +306,7 @@ export function SkeletonRenderer({
         baseColor={config.baseColor}
         highlightColor={config.highlightColor}
         duration={config.duration}
-        style={node.style}
+        style={blockStyle(node.style)}
       />
     );
   };
