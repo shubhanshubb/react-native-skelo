@@ -40,7 +40,7 @@ export class Parser {
    * @param element - React element
    * @returns Component node or null
    */
-  static parseElement(element: ReactElement): ComponentNode | null {
+  static parseElement(element: ReactElement<any>): ComponentNode | null {
     if ((element.type as unknown) === NODE_MARKER) {
       return element.props.node;
     }

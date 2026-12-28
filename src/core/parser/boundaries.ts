@@ -15,7 +15,7 @@ export const NODE_MARKER = 'SkeloNode';
 /** True only while rendering inside Skelo's offline renderer. */
 export const OfflineRenderContext = createContext(false);
 
-export function markNode(node: ComponentNode): ReactElement {
+export function markNode(node: ComponentNode): ReactElement<any> {
   return createElement(NODE_MARKER, { node });
 }
 
@@ -27,7 +27,7 @@ export function customNode(fallback: unknown): ComponentNode {
   return { type: 'Skeleton.Custom', props: { fallback }, style: {}, children: [] };
 }
 
-export function pluginNode(plugin: SkeletonPlugin, element: ReactElement): ComponentNode {
+export function pluginNode(plugin: SkeletonPlugin, element: ReactElement<any>): ComponentNode {
   return {
     type: plugin.name,
     props: element.props,
@@ -45,14 +45,14 @@ export function findPlugin(type: unknown): SkeletonPlugin | undefined {
   }
   return (
     registry.getPlugin(type as never) ??
-    registry.getPluginByName(getComponentName({ type } as ReactElement))
+    registry.getPluginByName(getComponentName({ type } as ReactElement<any>))
   );
 }
 
 /** Map children, returning the original reference when nothing was replaced. */
 export function mapChildren(
   children: ReactNode,
-  replace: (element: ReactElement) => ReactNode
+  replace: (element: ReactElement<any>) => ReactNode
 ): ReactNode {
   // Render-prop children (e.g. Pressable) can't be walked.
   if (typeof children === 'function') {

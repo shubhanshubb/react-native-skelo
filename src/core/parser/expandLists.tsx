@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
 // and marks ignored content and registered components so they reach the renderer
 // intact (deep expansion would otherwise render straight through them).
 export function expandListPlaceholders(children: ReactNode, options: ListOptions): ReactNode {
-  return mapChildren(children, element => {
+  return mapChildren(children, (element: ReactElement<any>) => {
     const props = (element.props || {}) as { children?: ReactNode; renderItem?: unknown };
 
     if (element.type === SkeletonIgnore) {

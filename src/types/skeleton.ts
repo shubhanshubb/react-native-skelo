@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { DimensionValue, FlexAlignType } from 'react-native';
+import type { DimensionValue, ViewStyle } from 'react-native';
 import type { SkeletonPlugin } from './plugin';
 
 /**
@@ -214,7 +214,7 @@ export interface ResolvedStyle {
   paddingLeft?: number;
   paddingRight?: number;
   flexDirection?: 'row' | 'column';
-  alignItems?: FlexAlignType;
+  alignItems?: ViewStyle['alignItems'];
   justifyContent?:
     'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly';
 }

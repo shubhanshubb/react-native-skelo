@@ -13,7 +13,7 @@ export class StyleResolver {
    * @param element - React element
    * @returns Resolved style object
    */
-  static resolve(element: ReactElement): ResolvedStyle {
+  static resolve(element: ReactElement<any>): ResolvedStyle {
     const props = element.props || {};
     const style = props.style;
 
@@ -26,7 +26,7 @@ export class StyleResolver {
    * @param element - React element
    * @returns Object with width and height
    */
-  static getDimensions(element: ReactElement): {
+  static getDimensions(element: ReactElement<any>): {
     width?: DimensionValue;
     height?: DimensionValue;
   } {
@@ -40,7 +40,7 @@ export class StyleResolver {
    * @param element - React element
    * @returns True if both width and height are defined
    */
-  static hasExplicitDimensions(element: ReactElement): boolean {
+  static hasExplicitDimensions(element: ReactElement<any>): boolean {
     const { width, height } = this.getDimensions(element);
     return width !== undefined && height !== undefined;
   }
@@ -51,7 +51,7 @@ export class StyleResolver {
    * @param element - React element
    * @returns Border radius value or undefined
    */
-  static getBorderRadius(element: ReactElement): number | undefined {
+  static getBorderRadius(element: ReactElement<any>): number | undefined {
     const style = this.resolve(element);
     return style.borderRadius;
   }
@@ -62,7 +62,7 @@ export class StyleResolver {
    * @param element - React element
    * @returns Font size value or undefined
    */
-  static getFontSize(element: ReactElement): number | undefined {
+  static getFontSize(element: ReactElement<any>): number | undefined {
     const style = this.resolve(element);
     return style.fontSize;
   }
@@ -73,7 +73,7 @@ export class StyleResolver {
    * @param element - React element
    * @returns Line height value or undefined
    */
-  static getLineHeight(element: ReactElement): number | undefined {
+  static getLineHeight(element: ReactElement<any>): number | undefined {
     const style = this.resolve(element);
     return style.lineHeight;
   }

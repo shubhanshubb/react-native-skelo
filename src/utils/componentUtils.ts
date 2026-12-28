@@ -123,7 +123,7 @@ export function flattenChildren(children: ReactNode): ReactNode[] {
 
     if (isFragment(child)) {
       // Recursively flatten fragment children
-      const fragmentChildren = flattenChildren(child.props.children);
+      const fragmentChildren = flattenChildren((child.props as { children?: ReactNode }).children);
       result.push(...fragmentChildren);
     } else {
       result.push(child);

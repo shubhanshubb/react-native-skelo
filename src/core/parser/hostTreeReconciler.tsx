@@ -180,12 +180,16 @@ function makeHostConfig() {
   };
 }
 
-class RenderBoundary extends React.Component<{ children: React.ReactNode }> {
+/** Contains render errors, leaving an empty tree so callers fall back. */
+class RenderBoundary extends React.Component<{ children?: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
   static getDerivedStateFromError() {
-    return {};
+    return { failed: true };
   }
+
   render() {
-    return this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }
 
