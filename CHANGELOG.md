@@ -3,6 +3,45 @@
 All notable changes to this project are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## 0.2.0
+
+### Added
+
+- `placeholderItem` on `Skeleton` and `withSkeleton`: the item (or
+  `index => item`) passed to a list's `renderItem` while its data loads.
+- Grid (`numColumns`, `columnWrapperStyle`) and `horizontal` list skeletons.
+- `colorScheme` (`'light' | 'dark' | 'auto'`) on `SkeletonProvider`, `Skeleton`,
+  and `withSkeleton`. `'auto'` follows the system. Plugins now receive the
+  resolved `theme`.
+- `Skeleton.Custom` to hand-draw the skeleton for one section. Its children
+  aren't mounted while loading.
+- `count` option on `withSkeleton`.
+
+### Changed
+
+- Shimmer and pulse are static while the system Reduce Motion setting is on.
+- Lists with `numColumns` or `horizontal` previously rendered as one vertical
+  column and now match the real layout.
+
+### Fixed
+
+- `Skeleton.Ignore` had no effect in deep mode, which is on by default.
+- Plugins registered with `Skelo.register` never ran for custom components in
+  deep mode. They now also apply to components nested inside other components.
+- `parseChildren` in the plugin context failed when given React children.
+- A component that throws on missing data while being measured no longer crashes
+  the loading screen.
+- Elements with their own `backgroundColor` kept it while loading instead of using
+  the skeleton color.
+- Short text inside content-sized containers (such as a centered stats row) was
+  missing from the skeleton.
+- Skelo no longer triggers React Native's `SafeAreaView` and `ImageBackground`
+  deprecation warnings.
+- Errors thrown while inspecting a component no longer surface in tests on
+  React 19.
+- Components with a function as children (such as `Pressable`) or that require a
+  single child (such as `TouchableWithoutFeedback`) now work inside `Skeleton`.
+
 ## 0.1.0
 
 ### Added
