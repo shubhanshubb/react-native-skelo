@@ -1,11 +1,14 @@
 import React, { useCallback, useMemo } from 'react';
 import type { ReactNode } from 'react';
+import { useColorScheme } from 'react-native';
 import type { SkeletonProps } from '../types';
 import { buildSkeletonTree } from '../core/parser/buildSkeletonTree';
 import { SkeletonRenderer } from './SkeletonRenderer';
 import { SkeletonIgnore } from './SkeletonIgnore';
 import { StyleSkeleton } from '../core/generator/StyleSkeleton';
 import { useSkeletonTheme } from './SkeletonProvider';
+import { SkeletonCustom } from './SkeletonCustom';
+import { resolveColors } from '../utils/colorScheme';
 
 /**
  * Main Skeleton component
@@ -47,13 +50,16 @@ export function Skeleton(props: SkeletonProps) {
     placeholderItem,
     animation = theme.animation,
     duration = theme.duration,
-    baseColor = theme.baseColor,
-    highlightColor = theme.highlightColor,
     borderRadius = theme.borderRadius,
     accessible = true,
     accessibilityLabel = 'Loading content',
     debug = theme.debug,
   } = props;
+  const {
+    baseColor,
+    highlightColor,
+    theme: colorTheme,
+  } = resolveColors(props, useColorScheme(), theme);
   const buildTree = useCallback(
     (nodes: ReactNode) => buildSkeletonTree(nodes, { deep, count, placeholderItem, debug }),
     [deep, count, placeholderItem, debug]
@@ -93,6 +99,7 @@ export function Skeleton(props: SkeletonProps) {
     <SkeletonRenderer
       tree={skeletonTree}
       config={config}
+      theme={colorTheme}
       parseTree={buildTree}
       accessible={accessible}
       accessibilityLabel={accessibilityLabel}
@@ -108,3 +115,9 @@ Skeleton.displayName = 'Skeleton';
  * @see SkeletonIgnore
  */
 Skeleton.Ignore = SkeletonIgnore;
+
+/**
+ * Hand-drawn skeleton for one section of a loading `<Skeleton>`.
+ * @see SkeletonCustom
+ */
+Skeleton.Custom = SkeletonCustom;

@@ -15,6 +15,8 @@ export { SkeletonProvider } from './components/SkeletonProvider';
 export type { SkeletonProviderProps } from './components/SkeletonProvider';
 export { Skeleton } from './components/Skeleton';
 export { SkeletonIgnore } from './components/SkeletonIgnore';
+export { SkeletonCustom } from './components/SkeletonCustom';
+export type { SkeletonCustomProps } from './components/SkeletonCustom';
 export { withSkeleton } from './components/withSkeleton';
 export type { WithSkeletonOptions } from './components/withSkeleton';
 export { StyleSkeleton } from './core/generator/StyleSkeleton';
@@ -27,6 +29,7 @@ export { Skelo } from './Skelo';
 export type {
   SkeletonProps,
   SkeletonConfig,
+  SkeletonColorScheme,
   SkeletonPlugin,
   SkeletonStrategy,
   SkeletonContext,

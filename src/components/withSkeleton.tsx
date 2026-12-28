@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ComponentType } from 'react';
-import type { SkeletonConfig } from '../types';
+import type { SkeletonColorScheme, SkeletonConfig } from '../types';
 import type { StyleInput } from '../core/generator/StyleSkeleton';
 import { Skeleton } from './Skeleton';
 
@@ -16,6 +16,9 @@ export interface WithSkeletonOptions extends Partial<SkeletonConfig> {
    * Style keys to skip when generating the skeleton (e.g. layout containers).
    */
   excludeStyles?: string[];
+
+  /** Built-in color palette. See `SkeletonProps.colorScheme`. */
+  colorScheme?: SkeletonColorScheme;
 
   /** Placeholder items per list. See `SkeletonProps.count`. */
   count?: number;
@@ -55,6 +58,7 @@ export function withSkeleton<P extends object>(
         debug={options.debug}
         animation={options.animation}
         duration={options.duration}
+        colorScheme={options.colorScheme}
         baseColor={options.baseColor}
         highlightColor={options.highlightColor}
         borderRadius={options.borderRadius}

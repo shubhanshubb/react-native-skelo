@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import type { ComponentNode, SkeletonConfig } from '../types';
+import type { ComponentNode, SkeletonConfig, SkeletonContext } from '../types';
 import { registry } from '../core/registry';
 import { Parser } from '../core/parser';
 import { SkeletonBox, SkeletonText, SkeletonImage, SkeletonCircle } from './primitives';
@@ -42,6 +42,11 @@ interface SkeletonRendererProps {
   config: SkeletonConfig;
 
   /**
+   * Resolved color theme, exposed to plugins
+   */
+  theme?: 'light' | 'dark';
+
+  /**
    * Turns children passed to a plugin's `parseChildren` into nodes
    */
   parseTree?: (children: ReactNode) => ComponentNode[];
@@ -74,15 +79,30 @@ interface SkeletonRendererProps {
 export function SkeletonRenderer({
   tree,
   config,
+  theme = 'light',
   parseTree = children => Parser.parse(children),
   accessible,
   accessibilityLabel,
   debug,
 }: SkeletonRendererProps) {
+  // Passed to plugin strategies and `Skeleton.Custom` fallbacks.
+  const context: SkeletonContext = {
+    config,
+    theme,
+    parseChildren: children => parseTree(children).map(renderNode),
+    primitives: {
+      Box: SkeletonBox,
+      Text: SkeletonText,
+      Image: SkeletonImage,
+      Circle: SkeletonCircle,
+    },
+    utils: { resolveStyle, extractDimensions, randomWidth },
+  };
+
   /**
    * Render a single component node
    */
-  const renderNode = (node: ComponentNode, index: number): React.ReactElement | null => {
+  function renderNode(node: ComponentNode, index: number): React.ReactElement | null {
     if (__DEV__ && debug) {
       console.log(`[Skelo] Rendering node: ${node.type}`, node);
     }
@@ -92,30 +112,20 @@ export function SkeletonRenderer({
       return <React.Fragment key={index}>{node.props?.children}</React.Fragment>;
     }
 
+    if (node.type === 'Skeleton.Custom') {
+      const { fallback } = node.props;
+      return (
+        <React.Fragment key={index}>
+          {typeof fallback === 'function' ? fallback(context) : fallback}
+        </React.Fragment>
+      );
+    }
+
     // Check for registered plugin
     const plugin = node.plugin ?? registry.getPluginByName(node.type);
     if (plugin) {
       try {
-        return (
-          <React.Fragment key={index}>
-            {plugin.strategy(node.props, {
-              config,
-              theme: 'light', // TODO: Add theme detection
-              parseChildren: children => parseTree(children).map(renderNode),
-              primitives: {
-                Box: SkeletonBox,
-                Text: SkeletonText,
-                Image: SkeletonImage,
-                Circle: SkeletonCircle,
-              },
-              utils: {
-                resolveStyle,
-                extractDimensions,
-                randomWidth,
-              },
-            })}
-          </React.Fragment>
-        );
+        return <React.Fragment key={index}>{plugin.strategy(node.props, context)}</React.Fragment>;
       } catch (error) {
         if (__DEV__) {
           console.error(`[Skelo] Plugin "${plugin.name}" failed:`, error);
@@ -144,7 +154,7 @@ export function SkeletonRenderer({
     // function/class component). Render it hidden and measure its real size,
     // then overlay a size-matched shimmer.
     return renderOpaque(node, index);
-  };
+  }
 
   /**
    * Render an opaque (non-host) component via runtime measurement.

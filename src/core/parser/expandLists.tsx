@@ -4,7 +4,15 @@ import { StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { getComponentName } from '../../utils/componentUtils';
 import { SkeletonIgnore } from '../../components/SkeletonIgnore';
-import { findPlugin, ignoreNode, mapChildren, markNode, pluginNode } from './boundaries';
+import { SkeletonCustom } from '../../components/SkeletonCustom';
+import {
+  customNode,
+  findPlugin,
+  ignoreNode,
+  mapChildren,
+  markNode,
+  pluginNode,
+} from './boundaries';
 
 // List components whose rows come from `renderItem` (not JSX children).
 const LIST_TYPES = new Set(['FlatList', 'SectionList', 'VirtualizedList', 'FlashList']);
@@ -126,6 +134,10 @@ export function expandListPlaceholders(children: ReactNode, options: ListOptions
 
     if (element.type === SkeletonIgnore) {
       return markNode(ignoreNode(props.children));
+    }
+
+    if (element.type === SkeletonCustom) {
+      return markNode(customNode(element.props.fallback));
     }
 
     const plugin = findPlugin(element.type);

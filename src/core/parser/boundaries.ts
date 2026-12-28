@@ -23,6 +23,10 @@ export function ignoreNode(children: ReactNode): ComponentNode {
   return { type: 'Skeleton.Ignore', props: { children }, style: {}, children: [] };
 }
 
+export function customNode(fallback: unknown): ComponentNode {
+  return { type: 'Skeleton.Custom', props: { fallback }, style: {}, children: [] };
+}
+
 export function pluginNode(plugin: SkeletonPlugin, element: ReactElement): ComponentNode {
   return {
     type: plugin.name,

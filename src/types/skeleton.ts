@@ -35,14 +35,21 @@ export interface SkeletonProps {
   duration?: number;
 
   /**
+   * Built-in color palette to use. `baseColor` / `highlightColor` on the same
+   * component override it.
+   * @default inherited from `SkeletonProvider`, otherwise 'light'
+   */
+  colorScheme?: SkeletonColorScheme;
+
+  /**
    * Base skeleton color
-   * @default Auto-detected based on color scheme (light/dark)
+   * @default from the theme or `colorScheme`
    */
   baseColor?: string;
 
   /**
    * Shimmer highlight color
-   * @default Auto-detected based on color scheme (light/dark)
+   * @default from the theme or `colorScheme`
    */
   highlightColor?: string;
 
@@ -136,6 +143,17 @@ export interface SkeletonProps {
    * @default false
    */
   debug?: boolean;
+}
+
+/**
+ * - 'light' / 'dark': use that built-in palette
+ * - 'auto': follow the system appearance
+ */
+export type SkeletonColorScheme = 'light' | 'dark' | 'auto';
+
+/** Fully resolved theme shared through `SkeletonProvider`. */
+export interface SkeletonTheme extends Required<SkeletonConfig> {
+  theme: 'light' | 'dark';
 }
 
 /**
