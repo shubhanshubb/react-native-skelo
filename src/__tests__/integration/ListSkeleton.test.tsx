@@ -16,7 +16,7 @@ function Row() {
 describe('FlatList skeleton', () => {
   it('expands a FlatList into `count` placeholder rows', () => {
     const list = <FlatList data={[]} renderItem={() => <Row />} />;
-    const expanded = expandListPlaceholders(list, 6);
+    const expanded = expandListPlaceholders(list, { count: 6 });
     // Render the expanded output and confirm rows were produced.
     const { getAllByText } = render(<>{expanded}</>);
     expect(getAllByText('Title')).toHaveLength(6);

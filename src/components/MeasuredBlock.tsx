@@ -55,7 +55,7 @@ export function MeasuredBlock({ children, config }: MeasuredBlockProps) {
         accessibilityElementsHidden
         onLayout={handleLayout}
       >
-        {children}
+        <MeasureBoundary>{children}</MeasureBoundary>
       </View>
 
       {/* Size-matched shimmer overlay, shown once measured. */}
@@ -76,9 +76,28 @@ export function MeasuredBlock({ children, config }: MeasuredBlockProps) {
   );
 }
 
+/**
+ * Components often assume loaded data. If one throws while Skelo measures it,
+ * show a plain bar instead of crashing the screen that is still loading.
+ */
+class MeasureBoundary extends React.Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <View style={styles.fallback} /> : this.props.children;
+  }
+}
+
 const styles = StyleSheet.create({
   hidden: {
     opacity: 0,
+  },
+  fallback: {
+    height: 20,
   },
 });
 

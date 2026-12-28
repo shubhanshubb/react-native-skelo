@@ -15,7 +15,7 @@ describe('Skelo API', () => {
   };
 
   it('should have correct version', () => {
-    expect(Skelo.version).toBe('0.1.0');
+    expect(Skelo.version).toBe('0.2.0');
   });
 
   it('should register a plugin', () => {

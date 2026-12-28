@@ -18,6 +18,7 @@ export function SkeletonText({
   lineHeight,
   width = '100%',
   lastLineWidth = '60%',
+  minWidth,
   style,
   animation = 'shimmer',
   baseColor,
@@ -50,6 +51,7 @@ export function SkeletonText({
             style={[
               styles.line,
               {
+                minWidth,
                 marginBottom: index < lines - 1 ? calculatedLineHeight - fontSize : 0,
               },
             ]}

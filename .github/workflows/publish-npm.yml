@@ -1,6 +1,8 @@
 name: Publish to npm
 
 # Runs when you publish a GitHub Release, or manually from the Actions tab.
+# A manual run also creates the `v<version>` tag and GitHub Release, using the
+# version in package.json and its section of CHANGELOG.md.
 on:
   release:
     types: [published]
@@ -14,6 +16,20 @@ jobs:
       id-token: write # enables npm provenance
     steps:
       - uses: actions/checkout@v4
+
+      # Fail before publishing if this version can't be tagged afterwards.
+      - name: Check release version
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Run this workflow from main."
+            exit 1
+          fi
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]]; then
+            echo "::error::$TAG already exists. Bump the version in package.json."
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:
@@ -38,3 +54,30 @@ jobs:
           else
             npm publish --access public --provenance
           fi
+
+  # Separate job, so it can be re-run on its own if only this part fails.
+  release:
+    needs: publish
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and release
+      actions: write # start the GitHub Packages workflow
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create tag and GitHub Release
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          awk -v heading="## $VERSION" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > notes.md
+          [[ -s notes.md ]] || echo "See CHANGELOG.md" > notes.md
+          FLAGS=()
+          if [[ "$VERSION" == *-* ]]; then FLAGS+=(--prerelease); fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md "${FLAGS[@]}"
+
+      # Releases created with the workflow token don't trigger other workflows,
+      # so start this one explicitly.
+      - name: Publish to GitHub Packages
+        run: gh workflow run publish-github-packages.yml --ref main

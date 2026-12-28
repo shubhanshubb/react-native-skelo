@@ -3,6 +3,7 @@ import type { ComponentNode, ResolvedStyle } from '../../types';
 import { resolveStyle } from '../../utils/styleUtils';
 import { renderToHostTree } from './hostTreeReconciler';
 import type { HostTreeNode } from './hostTreeReconciler';
+import { NODE_MARKER } from './boundaries';
 
 /**
  * Offline structural expansion.
@@ -38,9 +39,27 @@ function normalizeType(type: string): string {
   return 'View';
 }
 
+/** Convert siblings, emitting one node per registered component instance. */
+function toComponentNodes(nodes: HostTreeNode[]): ComponentNode[] {
+  return nodes
+    .filter((node, i) => {
+      const fiber = node.owner?.fiber;
+      const previous = nodes[i - 1]?.owner?.fiber;
+      return !fiber || !previous || (fiber !== previous && fiber !== previous.alternate);
+    })
+    .map(toComponentNode)
+    .filter((n): n is ComponentNode => n !== null);
+}
+
 function toComponentNode(node: HostTreeNode): ComponentNode | null {
   if (node.type === '#text') {
     return null; // text is folded into its parent's props.children
+  }
+  if (node.owner) {
+    return node.owner.node;
+  }
+  if (node.type === NODE_MARKER) {
+    return node.props.node as ComponentNode;
   }
 
   const textParts: string[] = [];
@@ -64,7 +83,7 @@ function toComponentNode(node: HostTreeNode): ComponentNode | null {
     type: normalizeType(node.type),
     props,
     style,
-    children: elementChildren.map(toComponentNode).filter((n): n is ComponentNode => n !== null),
+    children: toComponentNodes(elementChildren),
   };
 }
 
@@ -79,5 +98,5 @@ export function expandToComponentNodes(element: ReactElement): ComponentNode[] |
   if (!tree) {
     return null;
   }
-  return tree.map(toComponentNode).filter((n): n is ComponentNode => n !== null);
+  return toComponentNodes(tree);
 }

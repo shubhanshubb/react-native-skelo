@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { DimensionValue, FlexAlignType } from 'react-native';
+import type { DimensionValue, ViewStyle } from 'react-native';
+import type { SkeletonPlugin } from './plugin';
 
 /**
  * Props for the main Skeleton component
@@ -34,14 +35,21 @@ export interface SkeletonProps {
   duration?: number;
 
   /**
+   * Built-in color palette to use. `baseColor` / `highlightColor` on the same
+   * component override it.
+   * @default inherited from `SkeletonProvider`, otherwise 'light'
+   */
+  colorScheme?: SkeletonColorScheme;
+
+  /**
    * Base skeleton color
-   * @default Auto-detected based on color scheme (light/dark)
+   * @default from the theme or `colorScheme`
    */
   baseColor?: string;
 
   /**
    * Shimmer highlight color
-   * @default Auto-detected based on color scheme (light/dark)
+   * @default from the theme or `colorScheme`
    */
   highlightColor?: string;
 
@@ -80,13 +88,26 @@ export interface SkeletonProps {
   excludeStyles?: string[];
 
   /**
-   * Number of placeholder rows to render for a `FlatList` / `SectionList`
+   * Number of placeholder items to render for a `FlatList` / `SectionList`
    * while its data is still loading (its rows don't exist yet, so Skelo calls
-   * `renderItem` with a placeholder and repeats it `count` times).
+   * `renderItem` with a placeholder and repeats it `count` times). With
+   * `numColumns`, this counts items, not rows.
    *
    * @default 6
    */
   count?: number;
+
+  /**
+   * Item passed to a list's `renderItem` while loading, or a function returning
+   * one per index. Use it when your rows read nested fields that would throw on
+   * an empty object. Defaults to the list's first item, or `{}`.
+   *
+   * @example
+   * ```tsx
+   * <Skeleton loading={loading} placeholderItem={{ user: { name: 'Jane Doe' } }}>
+   * ```
+   */
+  placeholderItem?: unknown;
 
   /**
    * Deep mode: expand opaque (custom) child components into their real
@@ -122,6 +143,17 @@ export interface SkeletonProps {
    * @default false
    */
   debug?: boolean;
+}
+
+/**
+ * - 'light' / 'dark': use that built-in palette
+ * - 'auto': follow the system appearance
+ */
+export type SkeletonColorScheme = 'light' | 'dark' | 'auto';
+
+/** Fully resolved theme shared through `SkeletonProvider`. */
+export interface SkeletonTheme extends Required<SkeletonConfig> {
+  theme: 'light' | 'dark';
 }
 
 /**
@@ -182,7 +214,7 @@ export interface ResolvedStyle {
   paddingLeft?: number;
   paddingRight?: number;
   flexDirection?: 'row' | 'column';
-  alignItems?: FlexAlignType;
+  alignItems?: ViewStyle['alignItems'];
   justifyContent?:
     'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly';
 }
@@ -203,4 +235,8 @@ export interface ComponentNode {
    * introspect. Excluded from debug serialization.
    */
   element?: ReactElement;
+  /**
+   * Plugin that handles this node, when it came from a registered component.
+   */
+  plugin?: SkeletonPlugin;
 }

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import type { ReactNode } from 'react';
+import { OfflineRenderContext, ignoreNode, markNode } from '../core/parser/boundaries';
 
 interface SkeletonIgnoreProps {
   children?: ReactNode;
@@ -21,6 +22,10 @@ interface SkeletonIgnoreProps {
  * ```
  */
 export function SkeletonIgnore({ children }: SkeletonIgnoreProps) {
+  // Offline, hand the real children back untouched instead of rendering them.
+  if (useContext(OfflineRenderContext)) {
+    return markNode(ignoreNode(children));
+  }
   return <>{children}</>;
 }
 

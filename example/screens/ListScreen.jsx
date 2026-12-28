@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, FlatList, StyleSheet } from 'react-native';
 import { DemoScreen } from './DemoScreen';
+import { useColors } from '../theme';
 
 const DATA = Array.from({ length: 8 }).map((_, i) => ({
   id: String(i),
@@ -10,6 +11,8 @@ const DATA = Array.from({ length: 8 }).map((_, i) => ({
 }));
 
 export default function ListScreen() {
+  const { text, muted, border } = useColors();
+
   return (
     <DemoScreen>
       <FlatList
@@ -18,11 +21,11 @@ export default function ListScreen() {
         keyExtractor={item => item.id}
         contentContainerStyle={styles.content}
         renderItem={({ item }) => (
-          <View style={styles.row}>
+          <View style={[styles.row, { borderBottomColor: border }]}>
             <Image source={{ uri: item.image }} style={styles.thumb} />
             <View style={styles.rowContent}>
-              <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.description}>{item.description}</Text>
+              <Text style={[styles.title, { color: text }]}>{item.title}</Text>
+              <Text style={[styles.description, { color: muted }]}>{item.description}</Text>
             </View>
           </View>
         )}
@@ -37,10 +40,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   thumb: { width: 60, height: 60, borderRadius: 8 },
   rowContent: { flex: 1, marginLeft: 12, justifyContent: 'center' },
   title: { fontSize: 16, fontWeight: '600', marginBottom: 4 },
-  description: { fontSize: 14, color: '#666' },
+  description: { fontSize: 14 },
 });

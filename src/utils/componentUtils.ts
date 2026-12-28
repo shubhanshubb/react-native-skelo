@@ -4,9 +4,7 @@ import {
   View,
   Text,
   Image,
-  ImageBackground,
   ScrollView,
-  SafeAreaView,
   FlatList,
   SectionList,
   VirtualizedList,
@@ -32,9 +30,7 @@ const RN_COMPONENT_NAMES = new Map<unknown, string>([
   [View, 'View'],
   [Text, 'Text'],
   [Image, 'Image'],
-  [ImageBackground, 'ImageBackground'],
   [ScrollView, 'ScrollView'],
-  [SafeAreaView, 'SafeAreaView'],
   [FlatList, 'FlatList'],
   [SectionList, 'SectionList'],
   [VirtualizedList, 'VirtualizedList'],
@@ -125,7 +121,7 @@ export function flattenChildren(children: ReactNode): ReactNode[] {
 
     if (isFragment(child)) {
       // Recursively flatten fragment children
-      const fragmentChildren = flattenChildren(child.props.children);
+      const fragmentChildren = flattenChildren((child.props as { children?: ReactNode }).children);
       result.push(...fragmentChildren);
     } else {
       result.push(child);
